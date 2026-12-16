@@ -1,0 +1,11 @@
+// The main wecanbuildthat.org site: an assets-only Worker serving this folder.
+// Deploy: CLOUDFLARE_ACCOUNT_ID=a20e04d074e3d56d09610a201e6edffc npx wrangler@4 deploy
+// The custom domain is attached in the Cloudflare dashboard; workers.dev is off.
+// .assetsignore keeps git files, this config and the internal .md notes private.
+{
+  "name": "soft-dust-9355",
+  "compatibility_date": "2026-08-15",
+  "assets": { "directory": "." },
+  "workers_dev": false,
+  "preview_urls": false
+}
