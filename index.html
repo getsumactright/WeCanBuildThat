@@ -78,6 +78,13 @@
     margin-bottom:16px;min-height:96px;overflow:hidden;display:block}
   .tile-shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
   .tile-lg .tile-shot{min-height:210px}
+  /* Full-width tile for a shipped app: picture left, text and store badge right */
+  .tile-wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:clamp(16px,3vw,32px)}
+  .tile-wide .tile-shot{flex:0 0 min(48%,440px);margin-bottom:0;min-height:0;aspect-ratio:16/9}
+  .tile-wide p{margin-bottom:14px}
+  .store-badge{display:inline-block;line-height:0;border-radius:9px}
+  .store-badge img{height:44px;width:auto;display:block}
+  .store-badge:focus-visible{outline:2px solid var(--azure);outline-offset:3px}
   .tile-tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.09em;
     text-transform:uppercase;color:var(--blue);margin-bottom:7px}
   .tile h3{font-size:16.5px;margin-bottom:4px}
@@ -122,6 +129,8 @@
     .follow-grid{border-left:0;border-top:1px solid var(--line);grid-template-columns:repeat(4,1fr)}
     .work-grid{grid-template-columns:1fr 1fr}
     .tile-lg{grid-row:span 1;min-height:0}
+    .tile-wide{flex-direction:column;align-items:stretch}
+    .tile-wide .tile-shot{flex:none;margin-bottom:16px}
   }
   @media (max-width:720px){
     .svc-grid{grid-template-columns:1fr}
@@ -303,6 +312,19 @@
         <span class="tile-tag">Network infrastructure</span>
         <h3>Office cabling build-out</h3>
         <p>Cat6A and wireless design</p>
+      </article>
+      <article class="tile tile-wide rv">
+        <a class="tile-shot" href="https://wecanbuildthat.org/chanclasos/">
+          <img src="images/chanclasos.jpg" width="880" height="495"
+               alt="Chanclasos: a flip-flop smacks a taco among flying pan dulce, churros and flan while Abuela watches." loading="lazy">
+        </a>
+        <div>
+          <span class="tile-tag">App development</span>
+          <h3>Chanclasos</h3>
+          <p>Our own iPhone game: smack the flying Latin food with a chancla, and don&rsquo;t hit Abuela. In Spanish and English &mdash;
+            <a class="link-arrow" href="https://wecanbuildthat.org/chanclasos/">more about the game <span aria-hidden="true">&rarr;</span></a></p>
+          <a class="store-badge" href="https://apps.apple.com/us/app/chanclasos/id6836489266" target="_blank" rel="noopener"><img src="images/app-store-badge.svg" width="120" height="40" alt="Download Chanclasos on the App Store"></a>
+        </div>
       </article>
     </div>
   </section>
