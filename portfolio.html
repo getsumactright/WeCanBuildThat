@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work — We Can Build That</title>
-<meta name="description" content="Web development, 3D printing, and network infrastructure projects across Northern California.">
+<meta name="description" content="Websites and apps we've designed, built and shipped: a coffee bar, a bilingual sticker shop, and two iPhone apps of our own.">
 <meta property="og:title" content="Work — We Can Build That">
-<meta property="og:description" content="Web development, 3D printing, and network infrastructure projects across Northern California.">
+<meta property="og:description" content="Websites and apps we've designed, built and shipped: a coffee bar, a bilingual sticker shop, and two iPhone apps of our own.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Outfit:wght@900&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@
   .count{margin-left:auto;font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;
     text-transform:uppercase;color:var(--muted)}
 
-  .work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+  .work-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;
     padding-bottom:clamp(48px,6vw,80px)}
   .proj{background:var(--white);border:1px solid var(--line);border-radius:var(--r-card);
     box-shadow:var(--shadow-card);overflow:hidden;display:flex;flex-direction:column;
@@ -33,9 +33,13 @@
   .proj-media{aspect-ratio:16/10;background:var(--cream);
     border-bottom:1px solid var(--line-soft);display:flex;align-items:center;
     justify-content:center;overflow:hidden}
-  .proj-media img{width:100%;height:100%;object-fit:cover}
-  .proj-media .ph{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;
-    text-transform:uppercase;color:var(--muted);text-align:center;padding:14px;line-height:1.7}
+  .proj-media img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  a.proj-media{display:block}
+  .proj-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:16px}
+  /* Apple's official App Store badge, unaltered */
+  .store-badge{display:inline-block;line-height:0;border-radius:9px}
+  .store-badge img{height:40px;width:auto;display:block}
+  .store-badge:focus-visible{outline:2px solid var(--azure);outline-offset:3px}
   .proj-body{padding:18px 20px 20px;flex:1;display:flex;flex-direction:column}
   .proj-tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.09em;
     text-transform:uppercase;color:var(--blue);margin-bottom:8px}
@@ -63,12 +67,11 @@
   .cta-side dd{margin:0;font-size:14.5px;color:var(--ink);font-weight:500}
 
   @media (max-width:960px){
-    .work-grid{grid-template-columns:repeat(2,1fr)}
     .cta-panel{grid-template-columns:1fr}
     .cta-side{border-left:0;border-top:1px solid var(--line)}
   }
   @media (max-width:720px){ .count{margin-left:0;width:100%} }
-  @media (max-width:560px){ .work-grid{grid-template-columns:1fr} }
+  @media (max-width:720px){ .work-grid{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -107,94 +110,70 @@
   <section class="phead wrap rv">
     <p class="mono">Selected work</p>
     <h1>Projects, and <em>what they took.</em></h1>
-    <p>Case studies are being written up properly rather than padded out with stock
-      screenshots. Categories filter below — if you want detail on something specific
-      before the write-up lands, ask and we'll walk you through it.</p>
+    <p>Every project here is live: real sites you can visit and apps you can download.
+      If you want detail on how one of them went, ask and we'll walk you through it.</p>
   </section>
 
   <section class="wrap">
     <div class="filters" role="group" aria-label="Filter projects by category">
       <button class="filter" type="button" data-cat="all" aria-pressed="true">All</button>
-      <button class="filter" type="button" data-cat="web-dev" aria-pressed="false">Web development</button>
-      <button class="filter" type="button" data-cat="3d-printing" aria-pressed="false">3D printing</button>
-      <button class="filter" type="button" data-cat="network" aria-pressed="false">Network infrastructure</button>
+      <button class="filter" type="button" data-cat="web-dev" aria-pressed="false">Websites</button>
+      <button class="filter" type="button" data-cat="apps" aria-pressed="false">Apps</button>
       <span class="count" id="count" aria-live="polite"></span>
     </div>
 
-    <!-- Placeholder projects. Replace .ph with <img src="images/work/NAME.jpg" alt="…">
-         and update the title, blurb, and chips as each write-up is finished. -->
+    <!-- Shipped work only. Add a project as another .proj with a real picture in
+         images/ and data-cat="web-dev" or "apps" (add a filter for a new category). -->
     <div class="work-grid" id="grid">
-
       <article class="proj rv" data-cat="web-dev">
-        <div class="proj-media"><span class="ph">Case study<br>in progress</span></div>
+        <a class="proj-media" href="https://sintacoffeeco.com" target="_blank" rel="noopener"><img src="images/sinta-coffee.jpg" width="880" height="513" alt="The Sinta Coffee Co. home page: a mobile espresso bar serving Northern California events." loading="lazy"></a>
         <div class="proj-body">
           <span class="proj-tag">Web development</span>
-          <h3>Client portal and dashboard</h3>
-          <p>Full-stack web application with authenticated client access and reporting.</p>
-          <div class="proj-meta"><span class="chip">React</span><span class="chip">Node</span><span class="chip">Auth</span></div>
+          <h3>Sinta Coffee Co.</h3>
+          <p>Marketing site and quote requests for a mobile espresso bar serving weddings, private events and corporate gatherings in Northern California.</p>
+          <div class="proj-links"><a class="link-arrow" href="https://sintacoffeeco.com" target="_blank" rel="noopener">sintacoffeeco.com <span aria-hidden="true">&rarr;</span></a></div>
+          <div class="proj-meta"><span class="chip">Website</span><span class="chip">Quote requests</span><span class="chip">Cloudflare</span></div>
         </div>
       </article>
-
       <article class="proj rv rv-2" data-cat="web-dev">
-        <div class="proj-media"><span class="ph">Case study<br>in progress</span></div>
+        <a class="proj-media" href="https://fortabellashop.com/" target="_blank" rel="noopener"><img src="images/fortabella.jpg" width="880" height="513" alt="The Fortabella home page: a gold-and-crimson wordmark, the headline Strength is beauty, in two languages, and a rose beside a sticker for sale." loading="lazy"></a>
         <div class="proj-body">
-          <span class="proj-tag">Web development</span>
-          <h3>Marketing site rebuild</h3>
-          <p>Rebuilt for speed and maintainability, with the client owning every account at handover.</p>
-          <div class="proj-meta"><span class="chip">Static</span><span class="chip">SEO</span><span class="chip">CMS</span></div>
+          <span class="proj-tag">Web design</span>
+          <h3>Fortabella</h3>
+          <p>Bilingual online sticker shop for a Latina-owned fitness brand, with a cart and checkout in English and Spanish.</p>
+          <div class="proj-links"><a class="link-arrow" href="https://fortabellashop.com/" target="_blank" rel="noopener">fortabellashop.com <span aria-hidden="true">&rarr;</span></a></div>
+          <div class="proj-meta"><span class="chip">Online shop</span><span class="chip">EN / ES</span><span class="chip">Stripe checkout</span></div>
         </div>
       </article>
-
-      <article class="proj rv rv-3" data-cat="3d-printing">
-        <div class="proj-media"><span class="ph">Case study<br>in progress</span></div>
+      <article class="proj rv" data-cat="apps">
+        <a class="proj-media" href="https://wecanbuildthat.org/chanclasos/"><img src="images/chanclasos.jpg" width="880" height="495" alt="Chanclasos: a flip-flop smacks a taco among flying pan dulce, churros and flan while Abuela watches." loading="lazy"></a>
         <div class="proj-body">
-          <span class="proj-tag">3D printing</span>
-          <h3>Custom enclosure run</h3>
-          <p>CAD modeling through to a short production run of housings in engineering plastic.</p>
-          <div class="proj-meta"><span class="chip">CAD</span><span class="chip">ABS</span><span class="chip">Short run</span></div>
+          <span class="proj-tag">App development</span>
+          <h3>Chanclasos</h3>
+          <p>Our own iPhone game: smack the flying Latin food with a chancla, and don&rsquo;t hit Abuela. Three modes and Game Center leaderboards, in Spanish and English.</p>
+          <div class="proj-links"><a class="store-badge" href="https://apps.apple.com/us/app/chanclasos/id6836489266" target="_blank" rel="noopener"><img src="images/app-store-badge.svg" width="120" height="40" alt="Download Chanclasos on the App Store"></a><a class="link-arrow" href="https://wecanbuildthat.org/chanclasos/">About the game <span aria-hidden="true">&rarr;</span></a></div>
+          <div class="proj-meta"><span class="chip">iPhone game</span><span class="chip">Game Center</span><span class="chip">ES / EN</span></div>
         </div>
       </article>
-
-      <article class="proj rv" data-cat="3d-printing">
-        <div class="proj-media"><span class="ph">Case study<br>in progress</span></div>
+      <article class="proj rv rv-2" data-cat="apps">
+        <a class="proj-media" href="https://receiptlockerapp.com/" target="_blank" rel="noopener"><img src="images/receiptlocker.jpg" width="880" height="462" alt="ReceiptLocker: a lime padlock icon beside the line Receipts, ready for tax time." loading="lazy"></a>
         <div class="proj-body">
-          <span class="proj-tag">3D printing</span>
-          <h3>Replacement part fabrication</h3>
-          <p>Reverse-engineered a discontinued component from measurements of the broken original.</p>
-          <div class="proj-meta"><span class="chip">Scan</span><span class="chip">PETG</span><span class="chip">One-off</span></div>
+          <span class="proj-tag">App development</span>
+          <h3>ReceiptLocker</h3>
+          <p>Our own iPhone and iPad app for small local businesses: scan receipts, log mileage and hand your accountant a tidy pack at tax time. Everything stays on the device.</p>
+          <div class="proj-links"><a class="store-badge" href="https://apps.apple.com/us/app/receiptlocker-scan-store/id6821232956" target="_blank" rel="noopener"><img src="images/app-store-badge.svg" width="120" height="40" alt="Download ReceiptLocker on the App Store"></a><a class="link-arrow" href="https://receiptlockerapp.com/" target="_blank" rel="noopener">receiptlockerapp.com <span aria-hidden="true">&rarr;</span></a></div>
+          <div class="proj-meta"><span class="chip">iPhone + iPad</span><span class="chip">On-device</span><span class="chip">Mileage</span></div>
         </div>
       </article>
-
-      <article class="proj rv rv-2" data-cat="network">
-        <div class="proj-media"><span class="ph">Case study<br>in progress</span></div>
-        <div class="proj-body">
-          <span class="proj-tag">Network infrastructure</span>
-          <h3>Office cabling build-out</h3>
-          <p>Structured Cat6A throughout, wireless design, and a rack built to be worked on later.</p>
-          <div class="proj-meta"><span class="chip">Cat6A</span><span class="chip">Wi-Fi</span><span class="chip">Rack</span></div>
-        </div>
-      </article>
-
-      <article class="proj rv rv-3" data-cat="network">
-        <div class="proj-media"><span class="ph">Case study<br>in progress</span></div>
-        <div class="proj-body">
-          <span class="proj-tag">Network infrastructure</span>
-          <h3>Multi-suite wireless design</h3>
-          <p>Site survey, access point placement, and clean hand-off documentation for the tenant.</p>
-          <div class="proj-meta"><span class="chip">Survey</span><span class="chip">APs</span><span class="chip">Docs</span></div>
-        </div>
-      </article>
-
     </div>
   </section>
 
   <section class="wrap">
     <div class="panel cta-panel rv">
       <div class="cta-copy">
-        <h2>Want detail on something like this?</h2>
-        <p>Happy to talk through how a comparable project went — what it cost, what
-          went wrong, and what we'd do differently. That conversation is usually more
-          useful than a polished case study anyway.</p>
+        <h2>Want something like this?</h2>
+        <p>Happy to talk through how any of these went — what it took, what we'd do
+          differently, and what yours might look like.</p>
         <div class="cta-btns">
           <a class="btn btn-primary" href="contact.html">Book a consultation</a>
           <a class="btn btn-ghost" href="estimator.html">Get an estimate</a>
