@@ -21,3 +21,6 @@ desktop.ini
 *~
 .vscode/
 .idea/
+
+# Wrangler build cache
+.wrangler/
