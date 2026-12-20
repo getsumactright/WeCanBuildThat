@@ -4,3 +4,14 @@
 wrangler.jsonc
 *.md
 .wrangler
+worker/
+.dev.vars
+.claude
+.impeccable
+social/
+.DS_Store
+Documents/
+*.pdf
+*.docx
+directions.html
+directions-v2.html

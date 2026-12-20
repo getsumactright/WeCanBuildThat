@@ -24,3 +24,6 @@ desktop.ini
 
 # Wrangler build cache
 .wrangler/
+
+# Local Worker secrets for wrangler dev
+.dev.vars

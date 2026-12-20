@@ -1,11 +1,25 @@
-// The main wecanbuildthat.org site: an assets-only Worker serving this folder.
+// The main wecanbuildthat.org site: static files from this folder, plus a small
+// Worker (worker/index.js) that only handles /api/* — today the contact form.
 // Deploy: CLOUDFLARE_ACCOUNT_ID=a20e04d074e3d56d09610a201e6edffc npx wrangler@4 deploy
 // The custom domain is attached in the Cloudflare dashboard; workers.dev is off.
-// .assetsignore keeps git files, this config and the internal .md notes private.
+// .assetsignore keeps git files, this config, the Worker source and the internal
+// .md notes private.
+//
+// Secrets (set with `npx wrangler@4 secret put NAME`, never committed):
+//   MAIL_TO           inbox for enquiries; a verified Email Routing destination
+//   TURNSTILE_SECRET  the Turnstile widget's secret key
+// For `wrangler dev`, put test values in .dev.vars (git-ignored).
 {
   "name": "soft-dust-9355",
+  "main": "worker/index.js",
   "compatibility_date": "2026-08-15",
-  "assets": { "directory": "." },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "send_email": [{ "name": "MAIL" }],
+  "vars": { "MAIL_FROM": "website@wecanbuildthat.org" },
   "workers_dev": false,
   "preview_urls": false
 }

@@ -11,7 +11,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Outfit:wght@900&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<!-- Cloudflare Turnstile: the spam check on the enquiry form. -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
+  .cf-turnstile{margin-bottom:16px}
+  .cf-turnstile:empty{margin:0}
   .contact-grid{display:grid;grid-template-columns:1fr 360px;gap:clamp(28px,4vw,56px);
     align-items:start;padding-bottom:clamp(48px,6vw,80px)}
   .form-panel{padding:clamp(24px,3.5vw,36px)}
@@ -90,14 +94,10 @@
 
         <div class="sent" id="sent" role="status"></div>
 
-        <form id="contactForm" action="https://api.web3forms.com/submit" method="POST" novalidate>
-          <!-- Web3Forms. The access key is public by design — it only identifies
-               which inbox a submission is delivered to, and cannot be used to read
-               anything back. -->
-          <input type="hidden" name="access_key" value="465dd2a9-6579-4759-82b7-acca66232b2d">
-          <input type="hidden" name="subject" value="Project enquiry — hello@wecanbuildthat.org">
-          <input type="hidden" name="from_name" value="We Can Build That website">
-          <!-- Honeypot: real people never see this, bots fill it, Web3Forms drops those. -->
+        <!-- Handled by this site's own Cloudflare Worker (worker/index.js), which
+             checks Turnstile and emails the enquiry through Email Routing. -->
+        <form id="contactForm" action="/api/contact" method="POST" novalidate>
+          <!-- Honeypot: real people never see this, bots fill it, the Worker drops those. -->
           <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
 
           <div class="field-row">
@@ -143,6 +143,11 @@
             <textarea class="textarea" id="message" name="message" required
               placeholder="What are you trying to accomplish? Any timeline, budget range, or constraints we should know about?"></textarea>
           </div>
+
+          <!-- Usually invisible; shows a checkbox only when Cloudflare is unsure.
+               The site key is public by design; the secret lives in the Worker. -->
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAG4X_UuTubqjOX1C"
+               data-theme="light" data-appearance="interaction-only"></div>
 
           <button class="btn btn-primary btn-block" type="submit" id="contactSubmit">Send enquiry</button>
           <p class="form-note">We use what you send here to reply to your enquiry. We
@@ -230,21 +235,19 @@
 
 <script src="site.js"></script>
 <script>
-/* Posts to Web3Forms (https://api.web3forms.com/submit) with fetch +
-   Accept:application/json, so the response is JSON and we can show inline
-   success/error rather than navigating away. Mirrors the signup form in
-   coming-soon.html.
+/* Posts to /api/contact (worker/index.js) with fetch, so the page shows an
+   inline success or error instead of navigating away. The Worker answers JSON:
+   { success: true } or { success: false, message }.
 
-   The access key lives in the hidden input at the top of the form. While it is
-   still the placeholder the handler refuses to post and says so — a form that
-   silently drops enquiries is worse than one that admits it is not wired up. */
+   Turnstile adds a hidden cf-turnstile-response field to the form once it has
+   decided the visitor is a person. Until then the handler waits rather than
+   posting a submission the Worker would refuse. */
 (function(){
   var form = document.getElementById('contactForm');
   var sent = document.getElementById('sent');
   var btn  = document.getElementById('contactSubmit');
   if (!form) return;
 
-  var PLACEHOLDER = 'PASTE-WEB3FORMS-ACCESS-KEY-HERE';
   var MAILTO = 'hello@wecanbuildthat.org';
 
   function say(msg){ sent.className = 'sent show'; sent.textContent = msg; }
@@ -266,9 +269,10 @@
       return;
     }
 
-    var key = form.querySelector('[name="access_key"]');
-    if (!key || !key.value || key.value === PLACEHOLDER){
-      say('This form is not connected yet. Please email ' + MAILTO + ' directly.');
+    var token = form.querySelector('[name="cf-turnstile-response"]');
+    if (!token || !token.value){
+      say('One moment — the spam check is still loading. Please try again in a few '
+        + 'seconds, or email ' + MAILTO + ' directly.');
       return;
     }
 
@@ -291,6 +295,8 @@
       sent.focus && sent.focus();
     }).catch(function(){
       if (btn){ btn.disabled = false; btn.textContent = label; }
+      // A Turnstile token works once; get a fresh one for the retry.
+      if (window.turnstile) window.turnstile.reset();
       say('That did not go through. Please try again, or email ' + MAILTO + ' directly — '
         + 'your message is still in the form above.');
     });
