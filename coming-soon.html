@@ -297,6 +297,9 @@
   .signup-form button:active{ transform: scale(0.97); }
   .signup-form button:disabled{ opacity: 0.7; cursor: default; }
 
+  .signup .cf-turnstile{ display: flex; justify-content: center; margin-top: 12px; }
+  .signup .cf-turnstile:empty{ margin: 0; }
+
   .signup-note{
     margin-top: 12px;
     font-size: 0.82rem;
@@ -490,6 +493,8 @@
     .subhead{ font-size: 1.1rem; }
   }
 </style>
+<!-- Cloudflare Turnstile: the spam check on the signup form. -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 
@@ -522,14 +527,22 @@
       >
 
       <div class="signup">
-        <form class="signup-form" id="signup-form" action="https://formspree.io/f/xgogkwwp" method="POST" novalidate>
+        <!-- Handled by this site's own Cloudflare Worker (worker/index.js,
+             /api/signup), which checks Turnstile and emails the signup. -->
+        <form class="signup-form" id="signup-form" action="/api/signup" method="POST" novalidate>
           <label for="email" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Email address</label>
           <input type="email" id="email" name="email" placeholder="name@company.com" autocomplete="email" inputmode="email" required>
-          <input type="hidden" name="_subject" value="New WeCanBuildThat launch signup">
+          <!-- Honeypot: real people never see this, bots fill it, the Worker drops those. -->
+          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
           <button type="submit" id="signup-btn">
             <span id="signup-btn-text">Notify me</span>
           </button>
         </form>
+        <!-- Turnstile spam check. Outside the pill-shaped form so the checkbox,
+             on the rare occasion it appears, doesn't break the layout; the
+             script below adds its token to the submission. -->
+        <div class="cf-turnstile" id="signup-turnstile" data-sitekey="0x4AAAAAAG4X_UuTubqjOX1C"
+             data-theme="light" data-appearance="interaction-only"></div>
         <div class="signup-success" id="signup-success" role="status" aria-live="polite">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
           <span>You're on the list — we'll be in touch at launch.</span>
@@ -625,9 +638,9 @@
     revealEls.forEach(function(el){ el.classList.add('in-view'); });
   }
 
-  // Email signup — posts to Formspree (https://formspree.io/f/xgogkwwp).
-  // Uses fetch + Accept:application/json so Formspree returns JSON instead of
-  // redirecting, letting us show the inline success/error state below.
+  // Email signup — posts to /api/signup (worker/index.js) with fetch, so the
+  // page shows the inline success/error state below instead of navigating.
+  // The Turnstile widget sits outside the form, so its token is added here.
   var form = document.getElementById('signup-form');
   var btn = document.getElementById('signup-btn');
   var btnText = document.getElementById('signup-btn-text');
@@ -649,28 +662,35 @@
       return;
     }
 
+    var token = window.turnstile ? window.turnstile.getResponse('#signup-turnstile') : '';
+    if (!token){
+      setNote('One moment — the spam check is still loading. Try again in a few seconds.', true);
+      return;
+    }
+
     btn.disabled = true;
     btnText.innerHTML = '<span class="spinner" aria-hidden="true"></span>';
     setNote(noteDefaultText, false);
 
+    var data = new FormData(form);
+    data.append('cf-turnstile-response', token);
+
     fetch(form.action, {
       method: 'POST',
-      body: new FormData(form),
+      body: data,
       headers: { 'Accept': 'application/json' }
     }).then(function(response){
-      if (response.ok){
+      return response.json().then(function(out){
+        if (!response.ok || !out || out.success !== true) throw new Error('Request failed');
         form.style.display = 'none';
         success.classList.add('show');
         note.style.display = 'none';
-      } else {
-        return response.json().then(function(data){
-          var message = (data && data.errors && data.errors.map(function(err){ return err.message; }).join(', ')) || 'Something went wrong. Please try again.';
-          throw new Error(message);
-        });
-      }
+      });
     }).catch(function(){
       btn.disabled = false;
       btnText.textContent = 'Notify me';
+      // A Turnstile token works once; get a fresh one for the retry.
+      if (window.turnstile) window.turnstile.reset('#signup-turnstile');
       setNote('Something went wrong — please try again, or email us directly.', true);
     });
   });

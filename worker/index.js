@@ -1,8 +1,10 @@
 // wecanbuildthat.org Worker.
 //
 // Static files are served straight from the assets (see wrangler.jsonc); only
-// /api/* reaches this code. POST /api/contact takes the contact form, checks
-// Turnstile, and emails the enquiry through Cloudflare Email Routing.
+// /api/* reaches this code. Both routes check Turnstile and email the owner
+// through Cloudflare Email Routing:
+//   POST /api/contact  the enquiry form on contact.html
+//   POST /api/signup   the launch-list signup on coming-soon.html
 //
 // Configuration
 //   vars     MAIL_FROM           sender, an address on wecanbuildthat.org
@@ -39,13 +41,19 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/contact') return contact(request, env, url);
+    const route = ROUTES[url.pathname];
+    if (route) return handleForm(request, env, url, route);
     if (url.pathname.startsWith('/api/')) return json({ success: false, message: 'Not found.' }, 404);
     return env.ASSETS.fetch(request);
   },
 };
 
-async function contact(request, env, url) {
+const ROUTES = { '/api/contact': contact, '/api/signup': signup };
+
+// What every form route shares: POST only, same-site origin, readable form
+// data, the honeypot, and Turnstile. The route itself validates its fields and
+// returns { subject, text, replyTo } for the email, or a Response for an error.
+async function handleForm(request, env, url, route) {
   if (request.method !== 'POST') {
     return json({ success: false, message: 'Use POST.' }, 405, { Allow: 'POST' });
   }
@@ -67,6 +75,57 @@ async function contact(request, env, url) {
   // Honeypot: people never see this box, bots tick it. Pretend it worked.
   if (form.get('botcheck')) return json({ success: true });
 
+  const mail = route(get);
+  if (mail instanceof Response) return mail;
+
+  const human = await verifyTurnstile(env, get('cf-turnstile-response'),
+    request.headers.get('CF-Connecting-IP'), local);
+  if (!human) {
+    return json({ success: false, message: 'The spam check did not pass. Please try again.' }, 403);
+  }
+
+  if (!env.MAIL_TO || !env.MAIL_FROM) {
+    console.error('form: MAIL_TO or MAIL_FROM is not configured');
+    return json({ success: false, message: 'The form is not set up yet.' }, 500);
+  }
+
+  const raw = mime({
+    from: `We Can Build That website <${env.MAIL_FROM}>`,
+    to: env.MAIL_TO,
+    replyTo: mail.replyTo,
+    subject: mail.subject,
+    text: mail.text,
+    domain: env.MAIL_FROM.split('@')[1],
+  });
+
+  try {
+    await env.MAIL.send(new EmailMessage(env.MAIL_FROM, env.MAIL_TO, raw));
+  } catch (err) {
+    console.error('form: send failed', err && err.message);
+    return json({ success: false, message: 'The message could not be sent.' }, 502);
+  }
+  return json({ success: true });
+}
+
+function signup(get) {
+  const email = get('email');
+  if (!EMAIL_RE.test(email) || email.length > LIMITS.email) {
+    return json({ success: false, message: 'Enter a valid email address.' }, 400);
+  }
+  return {
+    replyTo: email,
+    subject: `Launch list signup: ${email}`,
+    text: [
+      `New launch-list signup from wecanbuildthat.org/coming-soon`,
+      ``,
+      `Email:   ${email}`,
+      ``,
+      `They asked for one email when the site goes live.`,
+    ].join('\n'),
+  };
+}
+
+function contact(get) {
   const first = get('first-name');
   const last = get('last-name');
   const email = get('email');
@@ -85,19 +144,8 @@ async function contact(request, env, url) {
     return json({ success: false, message: 'Something in the form is too long.' }, 400);
   }
 
-  const human = await verifyTurnstile(env, get('cf-turnstile-response'),
-    request.headers.get('CF-Connecting-IP'), local);
-  if (!human) {
-    return json({ success: false, message: 'The spam check did not pass. Please try again.' }, 403);
-  }
-
-  if (!env.MAIL_TO || !env.MAIL_FROM) {
-    console.error('contact: MAIL_TO or MAIL_FROM is not configured');
-    return json({ success: false, message: 'The form is not set up yet.' }, 500);
-  }
-
   const name = `${first} ${last}`;
-  const body = [
+  const text = [
     `New project enquiry from wecanbuildthat.org`,
     ``,
     `Name:    ${name}`,
@@ -112,22 +160,11 @@ async function contact(request, env, url) {
     `Reply to this email to answer ${first} directly.`,
   ].join('\n');
 
-  const raw = mime({
-    from: `We Can Build That website <${env.MAIL_FROM}>`,
-    to: env.MAIL_TO,
+  return {
     replyTo: email,
     subject: `Project enquiry: ${name} (${PROJECT_TYPES[type]})`,
-    text: body,
-    domain: env.MAIL_FROM.split('@')[1],
-  });
-
-  try {
-    await env.MAIL.send(new EmailMessage(env.MAIL_FROM, env.MAIL_TO, raw));
-  } catch (err) {
-    console.error('contact: send failed', err && err.message);
-    return json({ success: false, message: 'The message could not be sent.' }, 502);
-  }
-  return json({ success: true });
+    text,
+  };
 }
 
 async function verifyTurnstile(env, token, ip, local) {
